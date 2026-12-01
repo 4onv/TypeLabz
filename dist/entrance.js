@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const sessionKey = "typelabz.entered";
+  const sessionKey = "typelabz.entered.reactor";
   if (location.hash === "#account-panel" || location.hash === "#report") return;
   try {
     if (sessionStorage.getItem(sessionKey) === "1") return;
@@ -24,6 +24,7 @@
       return letter;
     });
     word.replaceChildren(...letters);
+    let stopSparks;
 
     function render() {
       const typed = field.value.toLowerCase();
@@ -46,17 +47,13 @@
     function openLab() {
       if (!dialog.open || field.value.toLowerCase() !== target.toLowerCase()) return;
       try { sessionStorage.setItem(sessionKey, "1"); } catch {}
+      const last = letters.at(-1).getBoundingClientRect();
+      stopSparks?.();
       root.classList.remove("lab-entering");
-      root.classList.add("lab-awakening");
       dialog.close();
       dialog.inert = true;
       document.getElementById("capture").focus({preventScroll: true});
-      // The controls are already live while the visual overlay fades.
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        root.classList.remove("lab-awakening");
-      } else {
-        window.setTimeout(() => root.classList.remove("lab-awakening"), 560);
-      }
+      window.TypeLabzReactor?.ignite({x: last.right, y: last.top + last.height / 2});
     }
 
     field.addEventListener("input", event => {
@@ -69,11 +66,14 @@
     field.addEventListener("paste", event => event.preventDefault());
     field.addEventListener("drop", event => event.preventDefault());
     dialog.addEventListener("cancel", event => event.preventDefault());
-    dialog.addEventListener("click", () => field.focus({preventScroll: true}));
+    dialog.addEventListener("click", event => {
+      if (!event.target.closest("button")) field.focus({preventScroll: true});
+    });
 
     render();
     dialog.showModal();
     root.classList.replace("lab-loading", "lab-entering");
+    stopSparks = window.startEntranceSparks?.(dialog);
     field.focus({preventScroll: true});
   }, {once: true});
 })();

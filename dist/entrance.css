@@ -1,7 +1,5 @@
 :root.lab-loading,
-.lab-loading body,
-:root.lab-awakening,
-.lab-awakening body {
+.lab-loading body {
   background: #000;
 }
 
@@ -25,44 +23,41 @@
   margin: 0;
   padding: 0 20px;
   border: 0;
+  isolation: isolate;
   background: transparent;
-  color: #e0f1df;
+  color: #dce9e8;
   overflow: hidden;
   place-items: center;
 }
 
-#entrance[open],
-.lab-awakening #entrance {
-  display: grid;
-}
+#entrance[open] { display: grid; }
+#entrance::backdrop { background: #000; }
+#entrance.has-sparks::backdrop { background: transparent; }
 
-#entrance::backdrop {
-  background: #000;
-  animation: lab-glimpse 10s ease-in-out infinite;
-}
-
-/* Lower the black veil just long enough for the real console to surface. */
-@keyframes lab-glimpse {
-  0%, 14%, 28%, 69%, 81%, 100% { opacity: 1; }
-  20% { opacity: .78; }
-  75% { opacity: .87; }
+.entrance-sparks {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .entrance-logo {
   position: absolute;
   top: 27px;
   left: 22px;
-  filter: drop-shadow(0 0 8px rgb(166 215 184 / 15%));
-  animation: lab-ignite .68s .16s both;
+  filter: drop-shadow(0 0 10px rgb(146 231 204 / 13%));
+  animation: entrance-ignite .6s .12s both;
 }
 
 .entrance-prompt {
   position: relative;
   text-align: center;
-  animation: lab-ignite .62s .42s both;
+  animation: entrance-ignite .7s .38s both;
 }
 
-@keyframes lab-ignite {
+@keyframes entrance-ignite {
   from { opacity: 0; }
   to { opacity: 1; }
 }
@@ -71,31 +66,34 @@
   display: inline-block;
   position: relative;
   cursor: text;
-  font: 500 clamp(52px, 9vw, 124px)/1.14 Consolas, "Courier New", monospace;
-  letter-spacing: -.075em;
+  font: 500 clamp(3.6rem, 9.1vw, 9rem)/1.06 var(--lab-display, "Segoe UI"), sans-serif;
+  letter-spacing: -.068em;
 }
 
 #entrance-word {
   display: inline-block;
   position: relative;
-  color: #79827b;
+  color: #adbdc0;
   white-space: nowrap;
 }
 
 #entrance-word span {
   display: inline-block;
   position: relative;
+  background: linear-gradient(175deg, #e0ebea 8%, #bacacc 44%, #84939b 91%);
+  background-clip: text;
+  color: transparent;
 }
 
 #entrance-word .lit {
-  color: #dff5df;
-  text-shadow: 0 0 .24em rgb(164 221 183 / 23%);
+  color: #e1fff9;
+  text-shadow: 0 0 .16em rgb(141 241 228 / 25%);
 }
 
 #entrance-word .miss {
-  color: #f0a794;
+  color: #f2a995;
   text-decoration: underline;
-  text-decoration-thickness: .035em;
+  text-decoration-thickness: .032em;
   text-underline-offset: .1em;
 }
 
@@ -103,15 +101,16 @@
 #entrance-word.at-end::after {
   content: "";
   position: absolute;
-  top: .17em;
-  height: .83em;
-  width: max(2px, .025em);
-  background: #a6d7b8;
-  box-shadow: 0 0 .14em rgb(166 215 184 / 40%);
+  top: .15em;
+  height: .76em;
+  width: clamp(2px, .024em, 3px);
+  border-radius: 1px;
+  background: #baf3e8;
+  box-shadow: 0 0 .11em rgb(141 241 228 / 58%);
 }
 
-#entrance-word .next::before { left: -.07em; }
-#entrance-word.at-end::after { right: -.05em; }
+#entrance-word .next::before { left: -.045em; }
+#entrance-word.at-end::after { right: -.06em; }
 
 #entrance-input {
   position: absolute;
@@ -131,35 +130,11 @@
   top: 100%;
   left: 50%;
   transform: translateX(-50%);
-  width: min(28rem, 90vw);
-  margin: 20px 0 0;
-  color: #9ea6a0;
-  font: 14px/1.5 Consolas, "Courier New", monospace;
-}
-
-.lab-awakening .shell {
-  animation: lab-ignite .55s cubic-bezier(.19, .7, .29, 1) both;
-}
-
-.lab-awakening #entrance {
-  z-index: 12;
-  pointer-events: none;
-  animation: lab-release .28s ease-out both;
-}
-
-.lab-awakening .entrance-logo,
-.lab-awakening .entrance-prompt {
-  animation: none;
-}
-
-.lab-awakening #entrance-hint,
-.lab-awakening #entrance-word.at-end::after {
-  visibility: hidden;
-}
-
-@keyframes lab-release {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  width: min(29rem, 90vw);
+  margin: clamp(1.25rem, 2.1vw, 2rem) 0 0;
+  color: #9da9ac;
+  font: 400 clamp(.75rem, 1vw, .875rem)/1.55 var(--lab-mono, Consolas), monospace;
+  letter-spacing: .015em;
 }
 
 @media (max-width: 1000px) {
@@ -168,14 +143,16 @@
 
 @media (max-width: 760px) {
   .entrance-logo { top: 12px; left: 18px; }
+  .entrance-type { font-size: clamp(3.4rem, 13.6vw, 6rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #entrance::backdrop,
-  .entrance-logo,
-  .entrance-prompt,
-  .lab-awakening #entrance,
-  .lab-awakening .shell {
-    animation: none;
-  }
+  .entrance-logo, .entrance-prompt { animation: none; }
+}
+
+@media (forced-colors: active) {
+  #entrance-word span { color: GrayText; background: transparent; }
+  #entrance-word .lit { color: CanvasText; }
+  #entrance-word .next::before,
+  #entrance-word.at-end::after { background: Highlight; }
 }

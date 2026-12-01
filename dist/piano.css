@@ -1,0 +1,38 @@
+.piano-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 36px;
+  padding: .35rem .65rem;
+  border: 1px solid #435350;
+  border-radius: 6px;
+  color: #c5d9d4;
+  background: #0c1414;
+  font: 500 .8rem/1.2 var(--lab-mono, monospace);
+  cursor: pointer;
+}
+.piano-toggle::before {
+  content: "";
+  display: block;
+  width: 1.05rem;
+  height: .8rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 15' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='1' y='1' width='18' height='13' rx='2'/%3E%3Cpath d='M7 8v5m6-5v5M7 1v6m6-6v6'/%3E%3Cpath d='M6.6 1v6m6-6v6' stroke-width='2.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.piano-toggle[aria-pressed="false"] {
+  color: #9baaa7;
+  border-color: #36423f;
+}
+.piano-toggle:hover, .piano-toggle:focus-visible { border-color: currentColor; }
+.piano-toggle:focus-visible { outline: 2px solid #a6d7c9; outline-offset: 3px; }
+
+#entrance .piano-toggle {
+  position: absolute;
+  z-index: 2;
+  top: clamp(12px, 2vw, 28px);
+  right: clamp(16px, 3vw, 42px);
+  animation: piano-control-appear .45s .55s backwards;
+}
+@keyframes piano-control-appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #entrance .piano-toggle { animation: none; } }

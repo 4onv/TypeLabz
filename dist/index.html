@@ -1,12 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#171715">
-<title>TypeLabz</title><link rel="icon" type="image/svg+xml" href="keytrace.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="console.css"><link rel="stylesheet" href="entrance.css"><link rel="stylesheet" href="focus.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0d1214">
+<title>TypeLabz</title><link rel="icon" type="image/svg+xml" href="keytrace.svg">
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="console.css"><link rel="stylesheet" href="entrance.css"><link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="reactor.css"><link rel="stylesheet" href="piano.css">
 <script src="entrance.js"></script>
+<script defer src="entrance-sparks.js"></script><script defer src="reactor.js"></script><script defer src="piano.js"></script>
 <script defer src="generator.js"></script><script defer src="replay.js"></script><script defer src="training.js"></script><script defer src="progress.js"></script><script defer src="app.js"></script></head>
 <body>
 <dialog id="entrance" aria-label="Enter TypeLabz">
   <img class="entrance-logo" src="keytrace.svg" width="38" height="38" alt="">
+  <button type="button" class="piano-toggle" data-piano-toggle aria-label="Piano notes" aria-pressed="true"><span data-piano-label>Piano on</span></button>
   <div class="entrance-prompt">
     <label class="entrance-type">
       <span id="entrance-word" aria-hidden="true">TypeLabz</span>
@@ -19,7 +23,7 @@
 <div class="shell"><aside class="side"><a href="./" class="brand"><img src="keytrace.svg" width="38" height="38" alt="">TypeLabz</a>
 <nav aria-label="Workspace navigation"><a href="#workspace" class="nav-active"><span aria-hidden="true">▦</span> Workspace</a><a href="#configuration"><span aria-hidden="true">≡</span> Configuration</a><a id="progress-link" href="#account-panel" hidden><span aria-hidden="true">▤</span> Progress</a><a id="results-nav" href="#report" hidden><span aria-hidden="true">▥</span> Session results</a></nav>
 <div class="side-foot"><span class="keycap">A</span><span>Keyboard layout<br><b>US QWERTY</b></span></div></aside>
-<main id="workspace"><div class="crumb">TypeLabz <span>/</span> Workspace</div><div class="mast"><h1>Typing console</h1><div class="mast-actions"><span class="locale">EN <i></i> QWERTY</span><a id="account-top" class="account-button" hidden>Sign in</a></div></div>
+<main id="workspace"><div class="crumb">TypeLabz <span>/</span> Workspace</div><div class="mast"><h1>Typing console</h1><div class="mast-actions"><span class="locale">EN <i></i> QWERTY</span><button type="button" class="piano-toggle" data-piano-toggle aria-label="Piano notes" aria-pressed="true"><span data-piano-label>Piano on</span></button><a id="account-top" class="account-button" hidden>Sign in</a></div></div>
 <section id="configuration" aria-labelledby="config-title"><h2 id="config-title">Test configuration</h2>
 <div class="config-grid"><label>Test mode<select id="test-mode"><option value="time">Time</option><option value="words">Word count</option><option value="chars">Character count</option></select></label><label><span id="target-label">Duration</span><select id="target"></select></label>
 <label>Vocabulary<select id="profile"><option value="standard">Everyday</option><option value="hard">Hard words</option><option value="code">Code terms</option><option value="raw">Random letters</option></select></label>

@@ -68,6 +68,7 @@ function appendPrompt(text){
   $("passage").append(fragment);$("spoken-prompt").textContent="Type the following words. "+state.text;
 }
 function reset(next="test"){
+  window.TypeLabzPiano?.resetTest();
   stopReplay?.();stopReplay=null;
   $("trace-events").replaceChildren();$("trace-gap").textContent="Δ — ms";
   clearInterval(timer);mode=next;
@@ -180,6 +181,7 @@ function input(ch,eventTime,code){
   }
   state.actions.push(action);
   recordPress(ch,code,pos,result,eventTime,omitted);
+  window.TypeLabzPiano?.testLetter(ch);
   const cap=keys.get(ch.toLowerCase());
   if(cap){cap.classList.add("hit");setTimeout(()=>cap.classList.remove("hit"),120)}
   if(Number.isFinite(state.limit) && state.text.length-state.typed.length<90)appendPrompt(" "+generator.words(35));

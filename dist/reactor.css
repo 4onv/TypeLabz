@@ -1,0 +1,18 @@
+.reactor-discharge {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* The charged rails stay quiet once the moving filament has run its course. */
+:is(.reactor-running, .reactor-online) :is(#configuration, .surface, .meter, .map-panel, #account-panel, #report) {
+  box-shadow: inset 0 1px 0 rgb(143 229 218 / 13%), 0 0 0 1px rgb(67 151 146 / 7%), 0 3px 18px -8px rgb(44 130 125 / 15%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reactor-discharge { display: none; }
+}

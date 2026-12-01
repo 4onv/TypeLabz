@@ -4,7 +4,9 @@
 
 TypeLabz measures the gaps between keystrokes. Use the keyboard map to compare left-to-left and right-to-right movements on US QWERTY, or inspect the letters in a particular word. A practice session targets a slow pair or a missed letter and retests it in fresh words.
 
-Type **TypeLabz** to enter the lab on your first visit in a tab. The entrance accepts any capitalization. Your test starts with the first character you type into the passage.
+Type **TypeLabz** to enter the lab on your first visit in a tab. The entrance accepts any capitalization. Small electrical arcs illuminate the dormant lab. The final letter ignites a core that sends light around the console panels. With reduced motion enabled, the entrance stays still and the final letter opens the console immediately. Your test starts with the first character you type into the passage.
+
+Letters play an ascending piano scale during entry, tests, drills and retests. Use the piano control on the entrance or in the console to mute the notes. TypeLabz remembers your choice on this browser. [Piano sample credits](dist/audio/ATTRIBUTION.md)
 
 Choose a time, word or character target. Switch between everyday words, hard words, code terms and random letters, and optionally add punctuation or capitals. Space submits the current word, so an extra or missing letter stays with that word.
 
