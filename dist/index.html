@@ -4,7 +4,7 @@
 <title>TypeLabz</title><link rel="icon" type="image/svg+xml" href="keytrace.svg">
 <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="console.css"><link rel="stylesheet" href="entrance.css"><link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="reactor.css"><link rel="stylesheet" href="piano.css">
-<script src="entrance.js"></script>
+<script src="result-transfer.js"></script><script src="entrance.js"></script>
 <script defer src="entrance-sparks.js"></script><script defer src="reactor.js"></script><script defer src="piano.js"></script>
 <script defer src="generator.js"></script><script defer src="replay.js"></script><script defer src="training.js"></script><script defer src="progress.js"></script><script defer src="app.js"></script></head>
 <body>
@@ -36,6 +36,7 @@
 <section class="map-panel"><details id="key-panel" open><summary>Keyboard map</summary><div class="panel-bar"><p id="map-note"></p><div class="switch"><button id="zones" aria-pressed="true">Zones</button><button id="timing" aria-pressed="false">Timing</button></div></div><div class="board-wrap"><div id="keyboard" aria-label="QWERTY keyboard"></div></div><div id="legend"></div><div class="key-read" id="key-read" role="status" hidden></div></details></section>
 <section id="account-panel" aria-labelledby="account-heading" hidden>
 <div class="account-bar"><div><h2 id="account-heading">Your progress</h2><p id="account-who"></p></div><a id="identity-link" class="account-button">Sign in with ChatGPT</a></div>
+<div id="transfer-review" hidden><h3>Review your shared result</h3><p id="transfer-description"></p><button class="account-button" id="transfer-save" type="button" hidden>Save result</button><p role="status" id="transfer-status"></p></div>
 <div id="account-stats" hidden><dl class="account-stats"><div><dt>Sessions</dt><dd id="account-count">—</dd></div><div><dt>Best test</dt><dd id="account-best">—</dd></div><div><dt>Accuracy</dt><dd id="account-accuracy">—</dd></div><div><dt>Active time</dt><dd id="account-active">—</dd></div></dl>
 <div class="account-bar"><h3>Recent sessions</h3><button id="history-refresh" type="button">Refresh</button></div><div class="review-scroll"><table id="history-table" class="review-table" hidden><thead><tr><th>Saved</th><th>Session</th><th>WPM</th><th>Accuracy</th></tr></thead><tbody id="history-rows"></tbody></table></div><p id="history-note" role="status"></p></div></section>
 <section id="report" hidden aria-labelledby="report-title"><h2 id="report-title" tabindex="-1">Session results</h2><div id="summary-line"></div><p id="save-note" role="status"></p><a class="account-button" id="guest-save" href="/signin-with-chatgpt?return_to=%2F%23account-panel" target="_top" hidden>Sign in to save this result</a><div id="replay-host"></div><div id="coaching"></div><div id="training-menu"></div><h3>Keyboard zones</h3><div id="movement"></div>

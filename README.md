@@ -1,6 +1,6 @@
 # TypeLabz
 
-[Open the typing console](https://keytempo-typing-lab.xuechuifengxiaoxiami.chatgpt.site/)
+[Open TypeLabz on GitHub Pages](https://4onv.github.io/TypeLabz/)
 
 TypeLabz measures the gaps between keystrokes. Use the keyboard map to compare left-to-left and right-to-right movements on US QWERTY, or inspect the letters in a particular word. A practice session targets a slow pair or a missed letter and retests it in fresh words.
 
@@ -14,7 +14,7 @@ Clicking away from an active test or switching tabs pauses it. Click **Outta foc
 
 ## Save progress
 
-Sign in with ChatGPT on the live site to save completed test and training summaries to your account. Progress includes recent sessions, personal-best test WPM, accuracy and active typing time. Guest tests run directly in the browser.
+Typing tests and replay downloads run directly on GitHub Pages. To keep a result, use the save link on the results screen. It opens the account service, where you can review the summary and sign in with ChatGPT. Progress includes recent sessions, personal-best test WPM, accuracy and active typing time. [Open your progress](https://keytempo-typing-lab.xuechuifengxiaoxiami.chatgpt.site/#account-panel)
 
 Use **Save offline replay** on the results screen to download a self-contained HTML player. It shows the passage, keystroke timing, errors and corrections. Open it in a browser to step through a run without an internet connection. The account database stores session summaries. Full replay events stay in the browser or the file you save.
 
@@ -35,5 +35,6 @@ Open the loopback address the server prints. Rebuild and restart after editing t
 - `worker/handler.mjs` handles account and progress requests. The deployed app relies on Sites to authenticate visitors and supply trusted identity headers.
 - `drizzle/` contains database migrations. The Worker uses the D1 binding named `DB`.
 - `scripts/build-worker.mjs` bundles the client and handler into `dist/server/index.js` for deployment.
+- `.github/workflows/pages.yml` deploys browser changes from `main` to GitHub Pages. It uses `scripts/build-pages.mjs` to stage the public assets and link them to the account service.
 
 If you self-host, use an authenticating gateway that strips incoming identity headers and sets its own verified user ID before forwarding requests to the Worker. The local demo account is part of the loopback preview only.

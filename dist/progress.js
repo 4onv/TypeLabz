@@ -4,11 +4,75 @@ const accountProgress = (() => {
   const el=id=>document.getElementById(id);
   const queuedPrefix="typelabz.progress.pending.";
   const guestKey="typelabz.progress.afterSignIn";
+  const hostedProgress = resultTransfer.site + "/#account-panel";
+  const signIn = "/signin-with-chatgpt?return_to=%2F%23account-panel";
+  const pages = document.querySelector('meta[name="typelabz-account-site"]')?.content === resultTransfer.site
+    && location.origin !== resultTransfer.site;
   const memory=new Map();
   let account=null, current=null, loading, historyRequest=0, flushing=null;
   const formats={time:"s",words:" words",chars:" chars"};
   const phases={test:"Test",drill:"Practice",retest:"Retest"};
   const profiles={standard:"Everyday",code:"Code terms",hard:"Hard words",raw:"Random letters"};
+  function externalLink(link, url) {
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.hidden = false;
+  }
+  function showPagesAccount() {
+    el("account-panel").hidden = false;
+    el("account-who").textContent = "View your saved sessions or sign in on the TypeLabz account site.";
+    el("identity-link").textContent = "Open account site";
+    el("account-top").textContent = "Account & progress";
+    for (const id of ["identity-link", "account-top", "progress-link"]) {
+      externalLink(el(id), hostedProgress);
+    }
+  }
+  function rememberForSignIn(summary) {
+    try {
+      sessionStorage.setItem(guestKey, JSON.stringify({until: Date.now() + 3600000, summary}));
+      return true;
+    } catch { return false; }
+  }
+  function showTransferReview() {
+    const incoming = resultTransfer.incoming;
+    if (!incoming) return;
+    const panel = el("transfer-review"), action = el("transfer-save");
+    const description = el("transfer-description"), status = el("transfer-status");
+    panel.hidden = false;
+    el("account-panel").scrollIntoView({block: "start"});
+    const s = incoming.summary;
+    if (!s) {
+      description.textContent = "This result link is invalid. Open the result again from your typing test.";
+      return;
+    }
+    const details = [phases[s.phase], profiles[s.profile]];
+    if (s.phase === "test") {
+      details.push(s.target + formats[s.kind]);
+      if (s.punctuation) details.push("punctuation");
+      if (s.caps) details.push("capitals");
+    }
+    if (s.elapsedMs >= 500) details.push(Math.round(s.correctChars * 12000 / s.elapsedMs) + " WPM");
+    details.push(Math.round(100 * s.hits / s.attempts) + "% accuracy");
+    description.textContent = details.join(" · ");
+    action.hidden = false;
+    action.textContent = account.signedIn ? "Save to my progress" : "Sign in to save this result";
+    action.onclick = async () => {
+      if (!account.signedIn) {
+        if (rememberForSignIn(s)) window.top.location.href = signIn;
+        else status.textContent = "Allow tab storage to keep this result through sign-in.";
+        return;
+      }
+      action.disabled = true;
+      status.textContent = "Saving result…";
+      retain(s);
+      await flush();
+      if (!action.hidden) {
+        status.textContent = "Save pending. Retry when you’re connected.";
+        action.disabled = false;
+      }
+    };
+  }
   function stored(storage,key) {
     try{return JSON.parse(storage.getItem(key));}catch{return null;}
   }
@@ -75,6 +139,10 @@ const accountProgress = (() => {
           await api("progress",{method:"POST",headers:{"Content-Type":"application/json","X-TypeLabz-Account":account.accountId},body:JSON.stringify(summary)});
           remove(localStorage,key);memory.delete(key);
           if(current?.id===summary.id)el("save-note").textContent="Saved to your progress.";
+          if (resultTransfer.incoming?.summary?.id === summary.id) {
+            el("transfer-status").textContent = "Saved to your progress.";
+            el("transfer-save").hidden = true;
+          }
         }
         await refresh();
       }
@@ -85,6 +153,7 @@ const accountProgress = (() => {
     await flushing;
   }
   async function init(){
+    if (pages) { showPagesAccount(); return; }
     try{
       account=await api("account");
       if(typeof account.signedIn!=="boolean")throw Error();
@@ -92,7 +161,7 @@ const accountProgress = (() => {
       el("progress-link").hidden=false;
       const link=el("identity-link");
       link.target="_top";
-      link.href=account.signedIn?"/signout-with-chatgpt?return_to=%2F":"/signin-with-chatgpt?return_to=%2F%23account-panel";
+      link.href=account.signedIn?"/signout-with-chatgpt?return_to=%2F":signIn;
       link.textContent=account.signedIn?"Sign out":"Sign in with ChatGPT";
       el("account-who").textContent=account.signedIn?account.name:"Sign in to keep test results and follow your progress across devices.";
       el("account-stats").hidden=!account.signedIn;el("history-refresh").hidden=!account.signedIn;
@@ -100,27 +169,43 @@ const accountProgress = (() => {
       el("account-top").href=account.signedIn?"#account-panel":link.href;
       el("account-top").textContent=account.signedIn?"My progress":"Sign in";
       if(!account.signedIn)el("account-top").target="_top";
+      showTransferReview();
       if(account.signedIn){
         const deferred=stored(sessionStorage,guestKey);
-        if(deferred?.until>Date.now()&&deferred.summary?.id)retain(deferred.summary);
+        if(deferred?.until>Date.now()&&resultTransfer.valid(deferred.summary))retain(deferred.summary);
         remove(sessionStorage,guestKey);
         await flush();await refresh();
       }
     }catch{
       // The downloadable/static build can still run every guest test offline.
       account=null;
+      if (resultTransfer.incoming) {
+        el("account-panel").hidden = false;
+        el("identity-link").hidden = true;
+        el("account-who").textContent = "Account access is unavailable. Reopen the link from your result to try again.";
+      }
     }
   }
   async function complete(summary){
     current=summary;el("save-note").textContent="";el("guest-save").hidden=true;
     await loading;
+    if (pages) {
+      const url = resultTransfer.link(summary);
+      if (url) {
+        el("guest-save").textContent = "Review and save to my account";
+        externalLink(el("guest-save"), url);
+      }
+      return;
+    }
     if(!account)return;
     if(!account.signedIn){
       if(current?.id!==summary.id)return;
       el("guest-save").hidden=false;
-      el("guest-save").onclick=()=>{
-        try{sessionStorage.setItem(guestKey,JSON.stringify({until:Date.now()+3600000,summary}))}
-        catch{el("save-note").textContent="This browser could not keep this result through sign-in."}
+      el("guest-save").onclick=event=>{
+        if (!rememberForSignIn(summary)) {
+          event.preventDefault();
+          el("save-note").textContent="Allow tab storage to keep this result through sign-in.";
+        }
       };
       return;
     }
