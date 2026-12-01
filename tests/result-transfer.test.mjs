@@ -75,6 +75,13 @@ test("a signed-in visitor reviews their numbers before a single authenticated sa
   assert.equal(page.element("transfer-status").textContent, "Saved to your progress.");
 });
 
+test("reopening a local report does not save it to the current account", async () => {
+  const page = open({signedIn: true});
+  await page.run("accountProgress.complete(" + JSON.stringify(sample) + ", {restored: true})");
+  assert.equal(writes(page).length, 0);
+  assert.equal(page.element("guest-save").href, "./#account-panel");
+});
+
 test("guest approval survives sign-in and imports once", async () => {
   const tab = storage(), guest = open({hash: hashFor(sample), tab});
   await settle();

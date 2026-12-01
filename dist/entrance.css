@@ -53,8 +53,19 @@
 
 .entrance-prompt {
   position: relative;
+  isolation: isolate;
   text-align: center;
   animation: entrance-ignite .7s .38s both;
+}
+
+/* Keep the entry word legible when the passage behind it catches the light. */
+.has-sparks .entrance-prompt::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -38% -17% -82%;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #000 45%, rgb(0 0 0 / 91%) 70%, transparent 100%);
 }
 
 @keyframes entrance-ignite {

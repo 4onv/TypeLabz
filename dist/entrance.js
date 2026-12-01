@@ -2,6 +2,11 @@
 
 (() => {
   const sessionKey = "typelabz.entered.reactor";
+  if (new URLSearchParams(location.search).has("result")) {
+    document.documentElement.classList.add("result-route");
+    history.scrollRestoration = "manual";
+    return;
+  }
   if (location.hash === "#account-panel" || location.hash === "#report") return;
   try {
     if (sessionStorage.getItem(sessionKey) === "1") return;

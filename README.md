@@ -4,13 +4,15 @@
 
 TypeLabz measures the gaps between keystrokes. Use the keyboard map to compare left-to-left and right-to-right movements on US QWERTY, or inspect the letters in a particular word. A practice session targets a slow pair or a missed letter and retests it in fresh words.
 
-Type **TypeLabz** to enter the lab on your first visit in a tab. The entrance accepts any capitalization. Small electrical arcs illuminate the dormant lab. The final letter ignites a core that sends light around the console panels. With reduced motion enabled, the entrance stays still and the final letter opens the console immediately. Your test starts with the first character you type into the passage.
+Type **TypeLabz** to enter the lab on your first visit in a tab. The entrance accepts any capitalization. Branching electrical arcs light up the edges of the dormant console. The final letter ignites a core that sends light around the panels. With reduced motion enabled, the entrance stays still and the final letter opens the console immediately. Your test starts with the first character you type into the passage.
 
 Completing **TypeLabz** plays one piano note. During a test, drill or retest, each submitted word plays the next note in an ascending scale. The final word in a fixed-length test sounds as soon as you finish it. Use the piano control on the entrance or in the console to mute the notes. TypeLabz remembers your choice on this browser. [Piano sample credits](dist/audio/ATTRIBUTION.md)
 
-Choose a time, word or character target. Switch between everyday words, hard words, code terms and random letters, and optionally add punctuation or capitals. Space submits the current word, so an extra or missing letter stays with that word.
+Choose a time, word or character target. Draw from 2,763 everyday words, 720 uncommon words of at least ten letters, or 1,058 programming terms. Random letters, punctuation and capitals are also available. Space submits the current word, so an extra or missing letter stays with that word.
 
-Clicking away from an active test or switching tabs pauses it. Click **Outta focus** over the passage to continue at the same letter. Time away is excluded from your speed, key timings and replay.
+Hold **R** for three seconds in the typing area to restart with the same settings. A quick tap types the letter. Press **Esc** to pause and **Enter** on the resume button to continue. Clicking away or switching tabs also pauses a run. Click **Outta focus** to return to the same letter. Time away is excluded from your speed, key timings and replay.
+
+Each test, drill and retest opens a results page with WPM, accuracy and active time above the replay and keyboard analysis. **Start another test** returns to the console. The five most recent reports can be reopened in the same tab with browser history. Download an offline replay to keep it beyond that tab.
 
 ## Save progress
 

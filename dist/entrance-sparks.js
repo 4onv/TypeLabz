@@ -1,7 +1,6 @@
 "use strict";
 
-// An opaque canvas covers the inert dashboard. Each discharge cuts a small
-// translucent opening in that canvas, exposing the actual panel beneath it.
+// Each discharge opens a pool of light over the real, inert dashboard.
 function startEntranceSparks(dialog) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
@@ -19,21 +18,23 @@ function startEntranceSparks(dialog) {
   ];
   let width, height, nextStation = 0, timer = 0, frame = 0;
 
-  function chooseStation() {
+  function chooseStation(arcWidth) {
     const prompt = dialog.querySelector(".entrance-prompt").getBoundingClientRect();
-    const sideClearance = Math.min(98, width / 4);
+    const hint = dialog.querySelector("#entrance-hint").getBoundingClientRect();
+    const sideClearance = Math.min(arcWidth / 2 + 16, width / 2);
+    const verticalClearance = arcWidth * .36;
     for (let i = 0; i < stations.length; i++) {
       const [selector, fx, fy, angle] = stations[nextStation++ % stations.length];
       const panel = document.querySelector(selector)?.getBoundingClientRect();
-      if (!panel) continue;
+      if (!panel?.width || !panel.height || panel.right <= 0 || panel.left >= width) continue;
       const x = Math.max(sideClearance, Math.min(width - sideClearance, panel.left + panel.width * fx));
       const y = panel.top + panel.height * fy;
-      if (x < 25 || x > width - 25 || y < 35 || y > height - 25) continue;
-      if (x > prompt.left - sideClearance && x < prompt.right + sideClearance &&
-          y > prompt.top - 66 && y < prompt.bottom + 85) continue;
-      return {x, y, angle};
+      if (y < verticalClearance || y > height - verticalClearance) continue;
+      if (x + sideClearance > prompt.left && x - sideClearance < prompt.right &&
+          y + verticalClearance > prompt.top && y - verticalClearance < hint.bottom) continue;
+      return {x, y, angle, panel};
     }
-    return {x: width * .72, y: height * .26, angle: -.3};
+    return {x: width * .5, y: Math.max(24, prompt.top * .52), angle: -.18};
   }
 
   function jaggedLine(start, end, steps, roughness) {
@@ -75,9 +76,9 @@ function startEntranceSparks(dialog) {
   }
 
   function strike() {
-    const {x, y, angle} = chooseStation();
-    const scale = Math.min(1, Math.max(.9, width / 640));
+    const scale = Math.min(2.05, Math.max(1.26, width / 620));
     const gap = 89 + 34 * Math.random();
+    const {x, y, angle, panel} = chooseStation((gap + 48) * scale);
     const left = [-gap / 2, 3];
     const right = [gap / 2, -5];
     const bend = (Math.random() < .5 ? -1 : 1) * (.77 + Math.random() * .46);
@@ -98,36 +99,52 @@ function startEntranceSparks(dialog) {
         vy: Math.sin(heading) * speed - 34, life: 145 + Math.random() * 170};
     });
     const start = performance.now();
-    const radius = 226 * scale;
+    const reach = Math.min(620, Math.max(215, width * .54));
+    const depth = Math.min(reach * .64, height * .36);
+    const pool = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+    pool.addColorStop(0, "#000");
+    pool.addColorStop(.46, "rgba(0,0,0,.92)");
+    pool.addColorStop(.78, "rgba(0,0,0,.46)");
+    pool.addColorStop(1, "transparent");
+    // Reflected light runs along the actual panel rim, then fades near its corners.
+    const reflection = context.createRadialGradient(x, y, 0, x, y, reach);
+    reflection.addColorStop(0, "rgba(151,239,231,.65)");
+    reflection.addColorStop(.57, "rgba(94,191,188,.22)");
+    reflection.addColorStop(1, "transparent");
 
     function draw(now) {
       const age = now - start;
       context.fillStyle = "#000";
-      context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-      if (age >= 710) {
+      context.fillRect(x - reach - 2, y - reach - 2, reach * 2 + 4, reach * 2 + 4);
+      if (age >= 1100) {
         timer = window.setTimeout(strike, 2900 + Math.random() * 3300);
         return;
       }
-      const energy = Math.min(1, age / 18) * Math.exp(-Math.max(0, age - 80) / 150);
+      const energy = Math.min(1, age / 36) * Math.exp(-Math.max(0, age - 125) / 178);
+      const exposure = Math.min(1, age / 90) * Math.exp(-Math.max(0, age - 205) / 255);
+      context.save();
+      context.translate(x, y);
+      context.scale(reach, depth);
+      context.globalCompositeOperation = "destination-out";
+      context.globalAlpha = exposure;
+      context.fillStyle = pool;
+      context.fillRect(-1, -1, 2, 2);
+      context.restore();
+
+      if (panel) {
+        context.save();
+        context.globalAlpha = exposure;
+        context.strokeStyle = reflection;
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.roundRect(panel.x, panel.y, panel.width, panel.height, 12);
+        context.stroke();
+        context.restore();
+      }
       context.save();
       context.translate(x, y);
       context.rotate(angle);
       context.scale(scale, scale);
-
-      // The surrounding metal catches the light more slowly than the filament.
-      context.save();
-      context.scale(1, .69);
-      const spill = context.createRadialGradient(0, 0, 0, 0, 0, 222);
-      spill.addColorStop(0, "rgba(0,0,0,.85)");
-      spill.addColorStop(.33, "rgba(0,0,0,.61)");
-      spill.addColorStop(.72, "rgba(0,0,0,.16)");
-      spill.addColorStop(1, "transparent");
-      context.globalCompositeOperation = "destination-out";
-      context.globalAlpha = Math.min(1, age / 45) * Math.exp(-age / 250);
-      context.fillStyle = spill;
-      context.fillRect(-222, -222, 444, 444);
-      context.restore();
-
       context.lineCap = "round";
       context.lineJoin = "round";
       context.globalAlpha = energy;
@@ -137,12 +154,15 @@ function startEntranceSparks(dialog) {
         trace(fork, "#8acecc", .86);
         trace(fork.slice(0, 3), "#bbefea", 1.4);
       }
-      context.globalAlpha = energy * .17;
-      trace(conductor, "#4eaaab", 10);
-      context.globalAlpha = energy * .48;
-      trace(conductor, "#8df1e4", 4.6);
+      context.globalAlpha = energy * .23;
+      context.shadowColor = "#68ded5";
+      context.shadowBlur = 14 * scale;
+      trace(conductor, "#4badb3", 5.8);
+      context.shadowBlur = 0;
+      context.globalAlpha = energy * .57;
+      trace(conductor, "#91e7df", 3.15);
       context.globalAlpha = energy;
-      trace(conductor, "#edfffc", 2.05);
+      trace(conductor, "#edfffc", 1.65);
       for (const particle of cinders) {
         if (age >= particle.life) continue;
         const seconds = age / 1000;
@@ -172,7 +192,7 @@ function startEntranceSparks(dialog) {
     context.setTransform(density, 0, 0, density, 0, 0);
     context.fillStyle = "#000";
     context.fillRect(0, 0, width, height);
-    timer = window.setTimeout(strike, 1450);
+    timer = window.setTimeout(strike, 950);
   }
 
   const observer = new ResizeObserver(reset);

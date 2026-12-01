@@ -46,3 +46,48 @@
   margin-bottom: 2px;
   border-inline: 2px solid #ddbb95;
 }
+
+#resume-test:not(:focus-visible) .resume-key {
+  display: none;
+}
+
+#test-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem 1.15rem;
+  margin: .4rem 0 0;
+  color: #a9bfbb;
+  font: 400 .875rem/1.6 var(--lab-display);
+}
+
+#test-shortcuts kbd {
+  padding: .04em .34em;
+  border: 1px solid #48605c;
+  border-radius: 4px;
+  color: #d5e7df;
+  font: .9em var(--lab-mono);
+}
+
+#restart {
+  position: relative;
+}
+
+#restart.holding::after {
+  content: "";
+  position: absolute;
+  inset: auto .5rem 0;
+  height: 2px;
+  background: #ade7d0;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: restart-hold 2.5s linear .5s forwards;
+}
+
+@keyframes restart-hold {
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #restart.holding::after { animation-timing-function: steps(1, start); }
+}

@@ -186,9 +186,10 @@ const accountProgress = (() => {
       }
     }
   }
-  async function complete(summary){
+  async function complete(summary, {restored = false} = {}){
     current=summary;el("save-note").textContent="";el("guest-save").hidden=true;
     await loading;
+    if (current?.id !== summary.id && (pages || !account?.signedIn)) return;
     if (pages) {
       const url = resultTransfer.link(summary);
       if (url) {
@@ -207,6 +208,15 @@ const accountProgress = (() => {
           el("save-note").textContent="Allow tab storage to keep this result through sign-in.";
         }
       };
+      return;
+    }
+    if (restored) {
+      // Opening or refreshing a past report must not save it to a different signed-in account.
+      el("guest-save").textContent="View my progress";
+      el("guest-save").href="./#account-panel";
+      el("guest-save").target="_self";
+      el("guest-save").onclick=null;
+      el("guest-save").hidden=false;
       return;
     }
     retain(summary);el("save-note").textContent="Saving result…";await flush();
