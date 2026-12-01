@@ -1,0 +1,181 @@
+:root.lab-loading,
+.lab-loading body,
+:root.lab-awakening,
+.lab-awakening body {
+  background: #000;
+}
+
+.lab-loading .shell,
+.lab-loading .skip {
+  visibility: hidden;
+}
+
+:root.lab-loading,
+:root.lab-entering {
+  overflow: hidden;
+}
+
+#entrance {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  background: transparent;
+  color: #e0f1df;
+  overflow: hidden;
+  place-items: center;
+}
+
+#entrance[open],
+.lab-awakening #entrance {
+  display: grid;
+}
+
+#entrance::backdrop {
+  background: #000;
+  animation: lab-glimpse 10s ease-in-out infinite;
+}
+
+/* Lower the black veil just long enough for the real console to surface. */
+@keyframes lab-glimpse {
+  0%, 14%, 28%, 69%, 81%, 100% { opacity: 1; }
+  20% { opacity: .78; }
+  75% { opacity: .87; }
+}
+
+.entrance-logo {
+  position: absolute;
+  top: 27px;
+  left: 22px;
+  filter: drop-shadow(0 0 8px rgb(166 215 184 / 15%));
+  animation: lab-ignite .68s .16s both;
+}
+
+.entrance-prompt {
+  position: relative;
+  text-align: center;
+  animation: lab-ignite .62s .42s both;
+}
+
+@keyframes lab-ignite {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.entrance-type {
+  display: inline-block;
+  position: relative;
+  cursor: text;
+  font: 500 clamp(52px, 9vw, 124px)/1.14 Consolas, "Courier New", monospace;
+  letter-spacing: -.075em;
+}
+
+#entrance-word {
+  display: inline-block;
+  position: relative;
+  color: #79827b;
+  white-space: nowrap;
+}
+
+#entrance-word span {
+  display: inline-block;
+  position: relative;
+}
+
+#entrance-word .lit {
+  color: #dff5df;
+  text-shadow: 0 0 .24em rgb(164 221 183 / 23%);
+}
+
+#entrance-word .miss {
+  color: #f0a794;
+  text-decoration: underline;
+  text-decoration-thickness: .035em;
+  text-underline-offset: .1em;
+}
+
+#entrance-word .next::before,
+#entrance-word.at-end::after {
+  content: "";
+  position: absolute;
+  top: .17em;
+  height: .83em;
+  width: max(2px, .025em);
+  background: #a6d7b8;
+  box-shadow: 0 0 .14em rgb(166 215 184 / 40%);
+}
+
+#entrance-word .next::before { left: -.07em; }
+#entrance-word.at-end::after { right: -.05em; }
+
+#entrance-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  cursor: text;
+  font: inherit;
+  letter-spacing: inherit;
+  opacity: 0;
+}
+
+#entrance-hint {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(28rem, 90vw);
+  margin: 20px 0 0;
+  color: #9ea6a0;
+  font: 14px/1.5 Consolas, "Courier New", monospace;
+}
+
+.lab-awakening .shell {
+  animation: lab-ignite .55s cubic-bezier(.19, .7, .29, 1) both;
+}
+
+.lab-awakening #entrance {
+  z-index: 12;
+  pointer-events: none;
+  animation: lab-release .28s ease-out both;
+}
+
+.lab-awakening .entrance-logo,
+.lab-awakening .entrance-prompt {
+  animation: none;
+}
+
+.lab-awakening #entrance-hint,
+.lab-awakening #entrance-word.at-end::after {
+  visibility: hidden;
+}
+
+@keyframes lab-release {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (max-width: 1000px) {
+  .entrance-logo { top: 24px; left: 15px; }
+}
+
+@media (max-width: 760px) {
+  .entrance-logo { top: 12px; left: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #entrance::backdrop,
+  .entrance-logo,
+  .entrance-prompt,
+  .lab-awakening #entrance,
+  .lab-awakening .shell {
+    animation: none;
+  }
+}

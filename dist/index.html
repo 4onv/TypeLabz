@@ -1,9 +1,21 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#171715">
-<title>TypeLabz</title><link rel="icon" type="image/svg+xml" href="keytrace.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="console.css">
+<title>TypeLabz</title><link rel="icon" type="image/svg+xml" href="keytrace.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="console.css"><link rel="stylesheet" href="entrance.css"><link rel="stylesheet" href="focus.css">
+<script src="entrance.js"></script>
 <script defer src="generator.js"></script><script defer src="replay.js"></script><script defer src="training.js"></script><script defer src="progress.js"></script><script defer src="app.js"></script></head>
-<body><a href="#workspace" class="skip">Skip to workspace</a>
+<body>
+<dialog id="entrance" aria-label="Enter TypeLabz">
+  <img class="entrance-logo" src="keytrace.svg" width="38" height="38" alt="">
+  <div class="entrance-prompt">
+    <label class="entrance-type">
+      <span id="entrance-word" aria-hidden="true">TypeLabz</span>
+      <input id="entrance-input" type="text" aria-label="Type TypeLabz to enter" aria-describedby="entrance-hint" maxlength="8" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    </label>
+    <p id="entrance-hint" role="status">Type the word to enter</p>
+  </div>
+</dialog>
+<a href="#workspace" class="skip">Skip to workspace</a>
 <div class="shell"><aside class="side"><a href="./" class="brand"><img src="keytrace.svg" width="38" height="38" alt="">TypeLabz</a>
 <nav aria-label="Workspace navigation"><a href="#workspace" class="nav-active"><span aria-hidden="true">▦</span> Workspace</a><a href="#configuration"><span aria-hidden="true">≡</span> Configuration</a><a id="progress-link" href="#account-panel" hidden><span aria-hidden="true">▤</span> Progress</a><a id="results-nav" href="#report" hidden><span aria-hidden="true">▥</span> Session results</a></nav>
 <div class="side-foot"><span class="keycap">A</span><span>Keyboard layout<br><b>US QWERTY</b></span></div></aside>
@@ -13,7 +25,7 @@
 <label>Vocabulary<select id="profile"><option value="standard">Everyday</option><option value="hard">Hard words</option><option value="code">Code terms</option><option value="raw">Random letters</option></select></label>
 <div class="mods"><label><input type="checkbox" id="punct"> Punctuation</label><label><input type="checkbox" id="caps"> Capitals</label></div></div><p id="profile-note"></p></section>
 <div class="bench"><section class="surface" aria-labelledby="session-title"><div class="strip"><h2 id="session-title">Typing test</h2><span id="signal">Ready</span></div>
-<div class="test-area" id="test-area"><div id="passage" aria-hidden="true"></div><textarea id="capture" aria-label="Typing test input" aria-describedby="spoken-prompt" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div>
+<div class="test-area" id="test-area"><div id="passage" aria-hidden="true"></div><textarea id="capture" aria-label="Typing test input" aria-describedby="spoken-prompt" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button id="resume-test" type="button" hidden><span class="pause-symbol" aria-hidden="true"></span><strong>Outta focus</strong><span>Click to resume</span></button></div>
 <div class="keytrace" aria-label="Recent test keystrokes"><span class="trace-label">Key trace</span><div id="trace-events"></div><output id="trace-gap">Δ — ms</output></div>
 <div class="test-bottom"><span id="hint">Start typing to begin</span><button id="restart" type="button">↻ <span>Restart</span></button></div><p id="spoken-prompt" class="sr"></p></section>
 <aside class="meter"><div class="meter-top"><span id="remaining-label">Time remaining</span></div><div class="gauge" id="gauge"><div class="count"><b id="time">30</b><small id="unit">s</small></div></div><progress class="sr" id="progress" value="0" max="1" aria-label="Test progress"></progress><div class="readings"><div class="reading"><span>Speed</span><b><span id="wpm">—</span> <small>wpm</small></b></div><div class="reading"><span>Accuracy</span><b><span id="accuracy">—</span><small>%</small></b></div></div></aside></div>

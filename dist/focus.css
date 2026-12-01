@@ -1,0 +1,48 @@
+#resume-test {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid #555449;
+  border-radius: inherit;
+  background: rgb(24 25 22 / 87%);
+  backdrop-filter: blur(3px);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+#resume-test[hidden] {
+  display: none;
+}
+
+#resume-test:hover {
+  border-color: #94816a;
+}
+
+#resume-test:focus-visible {
+  outline: 2px solid #eac49f;
+  outline-offset: -3px;
+}
+
+#resume-test strong {
+  font: 600 clamp(19px, 2.2vw, 25px)/1.15 Consolas, "Courier New", monospace;
+  letter-spacing: -.05em;
+}
+
+#resume-test span:last-child {
+  font: 500 13px/1.3 "Segoe UI", sans-serif;
+  letter-spacing: normal;
+  color: #dbc2a6;
+}
+
+.pause-symbol {
+  width: 8px;
+  height: 11px;
+  margin-bottom: 2px;
+  border-inline: 2px solid #ddbb95;
+}

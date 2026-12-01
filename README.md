@@ -4,7 +4,11 @@
 
 TypeLabz measures the gaps between keystrokes. Use the keyboard map to compare left-to-left and right-to-right movements on US QWERTY, or inspect the letters in a particular word. A practice session targets a slow pair or a missed letter and retests it in fresh words.
 
+Type **TypeLabz** to enter the lab on your first visit in a tab. The entrance accepts any capitalization. Your test starts with the first character you type into the passage.
+
 Choose a time, word or character target. Switch between everyday words, hard words, code terms and random letters, and optionally add punctuation or capitals. Space submits the current word, so an extra or missing letter stays with that word.
+
+Clicking away from an active test or switching tabs pauses it. Click **Outta focus** over the passage to continue at the same letter. Time away is excluded from your speed, key timings and replay.
 
 ## Save progress
 

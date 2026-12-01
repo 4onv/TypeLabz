@@ -26,6 +26,7 @@ let settings={kind:"time",target:30,profile:"standard",punctuation:false,caps:fa
 let generator;
 let mode="test", view="zones", state, lesson=null, selected=null, timer;
 let stopReplay;
+const field=$("capture"), resumeButton=$("resume-test");
 function makeBoard(){
   const board=$("keyboard");board.className="board";
   for(const row of rows){
@@ -77,7 +78,8 @@ function reset(next="test"){
   state.events=[];state.date=new Date().toISOString();
   selected=null;view="zones";const passage=$("passage");passage.replaceChildren();passage.style.top="0px";
   appendPrompt(words);
-  state.nodes[0].className="current";$("capture").value="";$("capture").disabled=false;
+  state.nodes[0].className="current";field.value="";field.disabled=false;
+  resumeButton.hidden=true;$("status").textContent="";
   $("session-title").textContent=next==="test"?"Typing test":next==="drill"?(lesson.focus?"Focused practice":"Pair practice"):"Fresh-word retest";
   $("hint").textContent=next==="test"?"Start typing to begin":lesson.focus||("Target pair · "+lesson.pair.split("").join(" → "));
   $("spoken-prompt").textContent="Type the following words. "+words;
@@ -105,8 +107,29 @@ function pause(){
   if(state.since===null||state.done)return;
   const spent=elapsed();if(spent>=state.limit){finish();return}
   state.elapsed=spent;state.since=null;state.last=null;clearInterval(timer);
-  $("signal").textContent="Paused";$("hint").textContent="Paused · type to resume";meters();
+  field.disabled=true;
+  resumeButton.hidden=false;
+  $("signal").textContent="Paused";
+  $("hint").textContent="Timer paused";
+  $("status").textContent="Outta focus. Use the resume button to continue this test.";
+  meters();
 }
+function startClock(now=performance.now()){
+  state.since=now;
+  timer=setInterval(()=>{
+    if(elapsed()>=state.limit)finish();
+    else meters();
+  },150);
+  $("signal").textContent="Live";$("hint").textContent="Recording keystrokes";
+}
+resumeButton.addEventListener("click",()=>{
+  if(resumeButton.hidden||document.hidden)return;
+  field.disabled=false;
+  field.focus({preventScroll:true});
+  resumeButton.hidden=true;
+  $("status").textContent="Test resumed.";
+  startClock();
+});
 function recordPress(key,code,pos,result,eventTime,omitted=""){
   const start=state.text.lastIndexOf(" ",Math.max(0,pos-1))+1;
   const boundary=state.text.indexOf(" ",pos),end=boundary<0?state.text.length:boundary;
@@ -126,7 +149,7 @@ function input(ch,eventTime,code){
   if(state.done)return;const now=performance.now();if(elapsed(now)>=state.limit){finish();return}
   const pos=state.typed.length;
   if(ch===" " && (pos===0 || state.text[pos-1]===" ")){recordPress(ch,code,pos,"Ignored",eventTime);return}
-  if(state.since===null){state.since=now;timer=setInterval(()=>{if(elapsed()>=state.limit)finish();else meters()},150);$("signal").textContent="Live";$("hint").textContent="Recording keystrokes"}
+  if(state.since===null)startClock(now);
   const action={start:pos,extra:null};
   let result="Correct",omitted="";
   if(ch===" "){
@@ -273,7 +296,6 @@ function report(){
   }
   if(!words.length)wrap.textContent="Type a whole word of at least two letters in one uninterrupted attempt to rank it.";
 }
-const field=$("capture");
 function renderWordReview(){
   const rows=document.createDocumentFragment();
   for(const match of state.text.matchAll(/\S+/g)){
@@ -296,18 +318,25 @@ function renderWordReview(){
 }
 $("mistakes-only").onchange=renderWordReview;
 field.addEventListener("keydown",e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  if(field.disabled||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
   if(e.key==="Backspace"){e.preventDefault();backspace(e.timeStamp,e.code)}
   else if(e.key.length===1){e.preventDefault();if(!e.repeat)input(e.key,e.timeStamp,e.code)}
   else if(!state.done&&!e.repeat&&["Shift","CapsLock"].includes(e.key))recordPress(e.key,e.code,state.typed.length,"Modifier",e.timeStamp);
 });
 field.addEventListener("beforeinput",e=>{
+  if(field.disabled){e.preventDefault();return}
   if(e.inputType==="insertText"&&e.data?.length===1){e.preventDefault();input(e.data,e.timeStamp)}
   else if(e.inputType==="deleteContentBackward"){e.preventDefault();backspace(e.timeStamp)}
   else e.preventDefault();
 });
 field.onpaste=e=>e.preventDefault();field.ondrop=e=>e.preventDefault();
-field.onblur=pause;window.addEventListener("blur",pause);document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+field.addEventListener("blur",pause);
+window.addEventListener("blur",pause);
+window.addEventListener("pagehide",pause);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+document.addEventListener("pointerdown",event=>{
+  if(!$("test-area").contains(event.target))pause();
+},true);
 $("zones").onclick=()=>{view="zones";paintBoard()};$("timing").onclick=()=>{view="timing";paintBoard()};
 function setTargets(){
   $("target-label").textContent={time:"Duration",words:"Words",chars:"Characters"}[settings.kind];
