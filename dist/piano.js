@@ -13,7 +13,7 @@
 
   let context, master, pianoWave, loading;
   let testStep = 0;
-  let entryValue = "";
+  let lastSubmittedOffset = -1;
 
   // Decode ahead of the first key without opening an autoplay-restricted output.
   function prepareSamples() {
@@ -60,8 +60,8 @@
     if (output && output.state !== "running") output.resume().catch(() => {});
   }
 
-  function strike(midi, delay) {
-    const start = context.currentTime + delay;
+  function strike(midi) {
+    const start = context.currentTime;
     const end = start + .68;
     const envelope = context.createGain();
     envelope.connect(master);
@@ -88,37 +88,19 @@
     voice.stop(end);
   }
 
-  function playStep(step, delay = 0) {
-    if (!enabled || document.hidden) return;
+  function playStep(step) {
+    if (!enabled || document.hidden || !document.hasFocus()) return;
     const output = getOutput();
     if (!output) return;
     const midi = scale[step % scale.length];
     if (output.state === "running") {
-      strike(midi, delay);
+      strike(midi);
     } else {
       const requested = performance.now();
       output.resume().then(() => {
-        if (enabled && !document.hidden && performance.now() - requested < 250) strike(midi, delay);
+        if (enabled && !document.hidden && document.hasFocus() && performance.now() - requested < 250) strike(midi);
       }).catch(() => {});
     }
-  }
-
-  function entryInput(event) {
-    const field = event.target;
-    if (field.id !== "entrance-input" || event.isComposing) return;
-    const before = entryValue;
-    entryValue = field.value;
-    if (before === entryValue || event.inputType?.startsWith("delete")) return;
-    let data = event.data;
-    if (!data) {
-      let from = 0;
-      while (from < field.selectionStart && before[from] === entryValue[from]) from++;
-      data = entryValue.slice(from, field.selectionStart);
-    }
-    const first = Math.max(0, field.selectionStart - data.length);
-    Array.from(data).forEach((letter, index) => {
-      if (/^[a-z]$/i.test(letter)) playStep(first + index, .035 * index);
-    });
   }
 
   function showPreference() {
@@ -142,13 +124,19 @@
   }
 
   window.TypeLabzPiano = {
-    resetTest() { testStep = 0; },
-    testLetter(letter) { if (/^[a-z]$/i.test(letter)) playStep(testStep++); }
+    enterLab() { playStep(0); },
+    resetTest() {
+      testStep = 0;
+      lastSubmittedOffset = -1;
+    },
+    submitWord(offset) {
+      // Backspacing can reopen a submitted word. Its cue already played.
+      if (offset <= lastSubmittedOffset) return;
+      lastSubmittedOffset = offset;
+      playStep(testStep++);
+    }
   };
 
-  // Capturing the committed event includes the last letter before the modal closes.
-  document.addEventListener("input", entryInput, true);
-  document.addEventListener("compositionend", entryInput, true);
   for (const event of ["keydown", "pointerdown", "touchend"]) {
     document.addEventListener(event, prepareGesture, { capture: true, passive: true });
   }

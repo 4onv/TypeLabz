@@ -44,7 +44,7 @@
   function lightPath(path, energy = 1) {
     const opacity = ctx.globalAlpha;
     for (const [width, color, intensity] of [
-      [9, "#42beba", .09], [3.8, "#69e6df", .36], [1.15, "#e1fff9", .94]
+      [11, "#42beba", .09], [4.6, "#69e6df", .36], [1.45, "#e1fff9", .94]
     ]) {
       ctx.globalAlpha = opacity * energy * intensity;
       ctx.strokeStyle = color;
@@ -126,13 +126,13 @@
     const wire = new Path2D(); wire.moveTo(ax, ay);
     for (let i = 1; i <= Math.ceil(steps * travel); i++) {
       const u = Math.min(travel, i / steps);
-      const jag = Math.sin(i * 31.7 + shot.seed) * Math.cos(i * 9.1 - t * .004) * 8 * Math.sin(Math.PI * u);
+      const jag = Math.sin(i * 31.7 + shot.seed) * Math.cos(i * 9.1 - t * .004) * 10 * Math.sin(Math.PI * u);
       const x = ax + u * dx - dy / dist * jag, y = ay + u * dy + dx / dist * jag;
       wire.lineTo(x, y);
       if (i % 9 === 5 && i < steps - 1) {
         const sign = Math.sin(i * 8 + shot.seed) < 0 ? -1 : 1;
-        wire.lineTo(x + dx / dist * 7 - dy / dist * sign * 7, y + dy / dist * 7 + dx / dist * sign * 7);
-        wire.lineTo(x + dx / dist * 14 - dy / dist * sign * 9, y + dy / dist * 14 + dx / dist * sign * 9);
+        wire.lineTo(x + dx / dist * 9 - dy / dist * sign * 10, y + dy / dist * 9 + dx / dist * sign * 10);
+        wire.lineTo(x + dx / dist * 19 - dy / dist * sign * 13, y + dy / dist * 19 + dx / dist * sign * 13);
         wire.moveTo(x, y);
       }
     }
@@ -154,19 +154,19 @@
     ctx.stroke(outline);
     ctx.setLineDash([]);
     for (const direction of [-1, 1]) {
-      const head = shot.socket + traveled * direction, trail = Math.min(traveled, 94);
+      const head = shot.socket + traveled * direction, trail = Math.min(traveled, 119);
       const spark = new Path2D();
       for (let i = 0; i <= 15; i++) {
         const d = head - direction * trail * (1 - i / 15);
         const [x, y] = track.at(d);
         const [aheadX, aheadY] = track.at(d + 1);
-        const jag = Math.sin(i * 14.3 + t * .018 + shot.seed) * Math.sin(i / 15 * Math.PI) * 3;
+        const jag = Math.sin(i * 14.3 + t * .018 + shot.seed) * Math.sin(i / 15 * Math.PI) * 3.8;
         const sparkX = x - (aheadY - y) * jag, sparkY = y + (aheadX - x) * jag;
         if (i === 0) spark.moveTo(sparkX, sparkY); else spark.lineTo(sparkX, sparkY);
       }
       lightPath(spark, energy);
       const [x, y] = track.at(head);
-      bloom(x, y, 15, .42 * energy);
+      bloom(x, y, 19, .42 * energy);
     }
     ctx.restore();
   }

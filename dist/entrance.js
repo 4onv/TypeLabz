@@ -46,6 +46,7 @@
 
     function openLab() {
       if (!dialog.open || field.value.toLowerCase() !== target.toLowerCase()) return;
+      window.TypeLabzPiano?.enterLab();
       try { sessionStorage.setItem(sessionKey, "1"); } catch {}
       const last = letters.at(-1).getBoundingClientRect();
       stopSparks?.();

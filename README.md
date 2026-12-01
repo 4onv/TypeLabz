@@ -6,7 +6,7 @@ TypeLabz measures the gaps between keystrokes. Use the keyboard map to compare l
 
 Type **TypeLabz** to enter the lab on your first visit in a tab. The entrance accepts any capitalization. Small electrical arcs illuminate the dormant lab. The final letter ignites a core that sends light around the console panels. With reduced motion enabled, the entrance stays still and the final letter opens the console immediately. Your test starts with the first character you type into the passage.
 
-Letters play an ascending piano scale during entry, tests, drills and retests. Use the piano control on the entrance or in the console to mute the notes. TypeLabz remembers your choice on this browser. [Piano sample credits](dist/audio/ATTRIBUTION.md)
+Completing **TypeLabz** plays one piano note. During a test, drill or retest, each submitted word plays the next note in an ascending scale. The final word in a fixed-length test sounds as soon as you finish it. Use the piano control on the entrance or in the console to mute the notes. TypeLabz remembers your choice on this browser. [Piano sample credits](dist/audio/ATTRIBUTION.md)
 
 Choose a time, word or character target. Switch between everyday words, hard words, code terms and random letters, and optionally add punctuation or capitals. Space submits the current word, so an extra or missing letter stays with that word.
 

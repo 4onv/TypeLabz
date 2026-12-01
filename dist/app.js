@@ -131,8 +131,11 @@ resumeButton.addEventListener("click",()=>{
   $("status").textContent="Test resumed.";
   startClock();
 });
+function wordStart(pos) {
+  return state.text.lastIndexOf(" ", Math.max(0, pos - 1)) + 1;
+}
 function recordPress(key,code,pos,result,eventTime,omitted=""){
-  const start=state.text.lastIndexOf(" ",Math.max(0,pos-1))+1;
+  const start=wordStart(pos);
   const boundary=state.text.indexOf(" ",pos),end=boundary<0?state.text.length:boundary;
   const extra=state.nodes[start]?.parentElement.querySelectorAll(".extra")||[];
   const entry=state.typed.slice(start,end).join("")+Array.from(extra,n=>n.textContent).join("");
@@ -181,7 +184,7 @@ function input(ch,eventTime,code){
   }
   state.actions.push(action);
   recordPress(ch,code,pos,result,eventTime,omitted);
-  window.TypeLabzPiano?.testLetter(ch);
+  if(ch===" ")window.TypeLabzPiano?.submitWord(wordStart(pos));
   const cap=keys.get(ch.toLowerCase());
   if(cap){cap.classList.add("hit");setTimeout(()=>cap.classList.remove("hit"),120)}
   if(Number.isFinite(state.limit) && state.text.length-state.typed.length<90)appendPrompt(" "+generator.words(35));
@@ -212,6 +215,10 @@ function backspace(eventTime,code){
 }
 function finish(){
   if(state.done)return;state.elapsed=Math.min(state.limit,elapsed());state.since=null;state.done=true;clearInterval(timer);
+  const end=state.typed.length;
+  if(end>0 && state.text[end-1]!==" " && (end===state.text.length || state.text[end]===" ")){
+    window.TypeLabzPiano?.submitWord(wordStart(end));
+  }
   $("capture").disabled=true;$("signal").textContent="Complete";$("results-nav").hidden=false;$("hint").textContent="Session complete";$("status").textContent="Session complete. Your analysis is ready.";
   state.nodes[state.typed.length]?.classList.remove("current");meters();view="timing";paintBoard();report();
   if(state.shots>0)void accountProgress.complete({

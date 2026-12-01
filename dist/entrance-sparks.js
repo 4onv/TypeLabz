@@ -21,15 +21,16 @@ function startEntranceSparks(dialog) {
 
   function chooseStation() {
     const prompt = dialog.querySelector(".entrance-prompt").getBoundingClientRect();
+    const sideClearance = Math.min(98, width / 4);
     for (let i = 0; i < stations.length; i++) {
       const [selector, fx, fy, angle] = stations[nextStation++ % stations.length];
       const panel = document.querySelector(selector)?.getBoundingClientRect();
       if (!panel) continue;
-      const x = panel.left + panel.width * fx;
+      const x = Math.max(sideClearance, Math.min(width - sideClearance, panel.left + panel.width * fx));
       const y = panel.top + panel.height * fy;
       if (x < 25 || x > width - 25 || y < 35 || y > height - 25) continue;
-      if (x > prompt.left - 50 && x < prompt.right + 50 &&
-          y > prompt.top - 50 && y < prompt.bottom + 75) continue;
+      if (x > prompt.left - sideClearance && x < prompt.right + sideClearance &&
+          y > prompt.top - 66 && y < prompt.bottom + 85) continue;
       return {x, y, angle};
     }
     return {x: width * .72, y: height * .26, angle: -.3};
@@ -75,8 +76,8 @@ function startEntranceSparks(dialog) {
 
   function strike() {
     const {x, y, angle} = chooseStation();
-    const scale = Math.min(1, Math.max(.84, width / 640));
-    const gap = 69 + 27 * Math.random();
+    const scale = Math.min(1, Math.max(.9, width / 640));
+    const gap = 89 + 34 * Math.random();
     const left = [-gap / 2, 3];
     const right = [gap / 2, -5];
     const bend = (Math.random() < .5 ? -1 : 1) * (.77 + Math.random() * .46);
@@ -84,11 +85,11 @@ function startEntranceSparks(dialog) {
     const elbows = [[-.37,-2],[-.31,-8],[-.25,-5],[-.07,-18],[-.14,0],
       [.035,-5],[.005,5],[.14,1],[.24,-9],[.205,-2],[.36,-8]];
     const conductor = [left, ...elbows.map(([along, across]) =>
-      [along * gap, (across + Math.random() * 2 - 1) * bend]), right];
+      [along * gap, (across * 1.21 + Math.random() * 2 - 1) * bend]), right];
     const forks = [
-      jaggedLine(conductor[4], [-gap * .27, -32 * bend], 5, 8),
-      jaggedLine(conductor[7], [gap * .31, 27 * bend], 5, 8),
-      jaggedLine(conductor[10], [gap * .44, -21 * bend], 4, 4)
+      jaggedLine(conductor[4], [-gap * .29, -42 * bend], 5, 9),
+      jaggedLine(conductor[7], [gap * .32, 35 * bend], 5, 9),
+      jaggedLine(conductor[10], [gap * .46, -28 * bend], 4, 5)
     ];
     const cinders = Array.from({length: 6}, (_, i) => {
       const heading = Math.random() * Math.PI * 2;
@@ -133,15 +134,15 @@ function startEntranceSparks(dialog) {
       wireEnd(left, -1);
       wireEnd(right, 1);
       for (const fork of forks) {
-        trace(fork, "#8acecc", .68);
-        trace(fork.slice(0, 3), "#bbefea", 1.15);
+        trace(fork, "#8acecc", .86);
+        trace(fork.slice(0, 3), "#bbefea", 1.4);
       }
       context.globalAlpha = energy * .17;
-      trace(conductor, "#4eaaab", 8);
+      trace(conductor, "#4eaaab", 10);
       context.globalAlpha = energy * .48;
-      trace(conductor, "#8df1e4", 3.8);
+      trace(conductor, "#8df1e4", 4.6);
       context.globalAlpha = energy;
-      trace(conductor, "#edfffc", 1.68);
+      trace(conductor, "#edfffc", 2.05);
       for (const particle of cinders) {
         if (age >= particle.life) continue;
         const seconds = age / 1000;
